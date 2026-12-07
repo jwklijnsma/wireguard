@@ -10,7 +10,7 @@ RUN go mod tidy \
  && CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o /out/wg2fa-server ./cmd/wg2fa-server \
  && CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags "-s -w" -o /out/wireguard-go golang.zx2c4.com/wireguard
 
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 RUN apk upgrade --no-cache \
  && apk add --no-cache wireguard-tools-wg iproute2-minimal iptables conntrack-tools ca-certificates-bundle tzdata
 COPY --from=build /out/wg2fa-server /out/wireguard-go /usr/local/bin/
