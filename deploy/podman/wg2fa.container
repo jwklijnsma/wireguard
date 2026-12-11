@@ -8,7 +8,7 @@ After=network-online.target
 
 [Container]
 ContainerName=wg2fa
-Image=ghcr.io/jwklijnsma/wireguard:latest@sha256:f378e21f8278f9ef3decd81e9ab8f14470176c1df4a29abf4edacf3bc0c7d6f4
+Image=ghcr.io/jwklijnsma/wireguard:latest@sha256:c1845ed2c03ca1edd4e51d21e802fd754e39cba23b2e673ce249af4f6779cded
 AutoUpdate=registry
 Network=wg2fa.network
 Volume=wg2fa-data.volume:/data:Z
