@@ -25,6 +25,7 @@ env:
 jobs:
   update:
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted","projects"]') }}
+    timeout-minutes: 60
     permissions:
       contents: write
       pull-requests: write
@@ -119,6 +120,7 @@ jobs:
   merge:
     needs: [update, ci]
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON('["self-hosted","projects"]') }}
+    timeout-minutes: 60
     permissions:
       contents: write
       pull-requests: write
