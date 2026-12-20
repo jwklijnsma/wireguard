@@ -361,7 +361,7 @@ func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
 			s.sess.delete(tok)
 		}
 	}
-	http.SetCookie(w, &http.Cookie{Name: cookieName, Path: "/", MaxAge: -1})
+	http.SetCookie(w, &http.Cookie{Name: cookieName, Path: "/", MaxAge: -1, HttpOnly: true})
 	http.Redirect(w, r, "/login", http.StatusSeeOther)
 }
 
