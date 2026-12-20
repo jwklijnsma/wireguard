@@ -39,6 +39,14 @@ type Config struct {
 	StateKey       string   // passphrase encrypting state.json at rest (optional)
 	Version        string
 	DownloadDirs   []string // client installers offered on the "Get connected" page
+
+	// Single sign-on (OpenID Connect), optional. All of issuer, client id, secret and public URL, or none.
+	OIDCIssuer        string
+	OIDCClientID      string
+	OIDCClientSecret  string
+	OIDCAllowedGroups []string // if set, only members of these provider groups may sign in
+	OIDCAdminGroups   []string // members become admin (default: the allowed groups)
+	PublicURL         string   // public https URL of this GUI, e.g. https://wireguard.example.com
 }
 
 type Server struct {
@@ -51,6 +59,7 @@ type Server struct {
 	keys    *keyVault
 	changed chan struct{}
 	tmpl    *templates
+	oidc    *oidcAuth
 
 	trusted      []netip.Prefix
 	adminNets    []netip.Prefix
@@ -118,6 +127,9 @@ func New(cfg Config) (*Server, error) {
 		changed: make(chan struct{}, 1), tmpl: t,
 		trusted: trusted, adminNets: adminNets, blockNets: blockNets,
 		wg: &WG{Iface: cfg.Iface, Port: cfg.Port, Subnet: subnet.Masked(), MTU: cfg.MTU, DataDir: cfg.DataDir, DryRun: cfg.DryRun},
+	}
+	if s.oidc, err = newOIDC(cfg); err != nil {
+		return nil, err
 	}
 	if err := s.bootstrap(); err != nil {
 		return nil, err

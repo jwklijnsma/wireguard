@@ -88,6 +88,12 @@ func main() {
 	flag.StringVar(&blockNets, "block-nets", env("WG2FA_BLOCK_NETS", ""), "comma-separated CIDRs no VPN peer may reach")
 	flag.BoolVar(&c.HSTS, "hsts", envBool("WG2FA_HSTS"), "send Strict-Transport-Security on HTTPS")
 	flag.BoolVar(&c.Firewall, "firewall", envBoolDefault("WG2FA_FIREWALL", true), "manage the default-deny forwarding firewall (iptables)")
+	var oidcAllowed, oidcAdmin string
+	flag.StringVar(&c.OIDCIssuer, "oidc-issuer", env("WG2FA_OIDC_ISSUER", ""), "OpenID Connect issuer URL (single sign-on)")
+	flag.StringVar(&c.OIDCClientID, "oidc-client-id", env("WG2FA_OIDC_CLIENT_ID", ""), "OIDC client id")
+	flag.StringVar(&c.PublicURL, "public-url", env("WG2FA_PUBLIC_URL", ""), "public https URL of the web GUI (OIDC redirect)")
+	flag.StringVar(&oidcAllowed, "oidc-allowed-groups", env("WG2FA_OIDC_ALLOWED_GROUPS", ""), "comma-separated provider groups allowed to sign in")
+	flag.StringVar(&oidcAdmin, "oidc-admin-groups", env("WG2FA_OIDC_ADMIN_GROUPS", ""), "comma-separated provider groups that become admin (default: the allowed groups)")
 	showVersion := flag.Bool("version", false, "print version")
 	flag.Parse()
 	c.TrustedProxies, c.AdminNets, c.BlockNets = splitCSV(trusted), splitCSV(adminNets), splitCSV(blockNets)
@@ -96,6 +102,10 @@ func main() {
 		log.Fatal(err)
 	}
 	c.StateKey = key
+	c.OIDCAllowedGroups, c.OIDCAdminGroups = splitCSV(oidcAllowed), splitCSV(oidcAdmin)
+	if c.OIDCClientSecret, err = secret("WG2FA_OIDC_CLIENT_SECRET"); err != nil {
+		log.Fatal(err)
+	}
 	if flag.Arg(0) == "backup" {
 		// wg2fa-server backup <file>: encrypted copy of the state
 		if flag.NArg() != 2 {

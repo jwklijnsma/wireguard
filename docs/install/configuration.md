@@ -22,6 +22,12 @@ The server is configured with environment variables.
 | `WG2FA_HSTS` | `false` | Send HSTS on HTTPS |
 | `WG2FA_STATE_KEY` / `_FILE` | — | Encrypt `state.json` at rest (16+ chars) |
 | `WG2FA_BACKUP_KEY` | state key | Key for `wg2fa-server backup` |
+| `WG2FA_OIDC_ISSUER` | — | OpenID Connect issuer URL (authentik, Keycloak, ...): [single sign-on](../guide/sso.md) |
+| `WG2FA_OIDC_CLIENT_ID` | — | OIDC client id |
+| `WG2FA_OIDC_CLIENT_SECRET` / `_FILE` | — | OIDC client secret |
+| `WG2FA_PUBLIC_URL` | — | Public https URL of the web GUI; the redirect URI is `<url>/auth/callback` |
+| `WG2FA_OIDC_ALLOWED_GROUPS` | — | Only members of these provider groups may sign in (comma-separated) |
+| `WG2FA_OIDC_ADMIN_GROUPS` | allowed groups | Members become admin |
 | `WG2FA_DRYRUN` | `false` | Don't touch WireGuard (GUI development) |
 
 ## State
