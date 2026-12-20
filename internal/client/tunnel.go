@@ -99,7 +99,12 @@ func (t *Tunnel) Up(cfg TunnelConfig, privateKey string) error {
 	logger := device.NewLogger(device.LogLevelError, "wg: ")
 	dev := device.NewDevice(td, conn.NewDefaultBind(), logger)
 
-	uapi, err := uapiConfig(cfg, privateKey, netip.AddrPortFrom(ep, mustPort(port)))
+	portNum, err := parsePort(port)
+	if err != nil {
+		dev.Close()
+		return err
+	}
+	uapi, err := uapiConfig(cfg, privateKey, netip.AddrPortFrom(ep, portNum))
 	if err != nil {
 		dev.Close()
 		return err
@@ -131,9 +136,14 @@ func (t *Tunnel) logf(f string, a ...any) {
 	}
 }
 
-func mustPort(s string) uint16 {
-	p, _ := strconv.Atoi(s)
-	return uint16(p)
+// parsePort parses a decimal port string into a uint16, rejecting values
+// outside 0-65535 instead of silently truncating them.
+func parsePort(s string) (uint16, error) {
+	p, err := strconv.ParseUint(s, 10, 16)
+	if err != nil {
+		return 0, fmt.Errorf("invalid port %q: %w", s, err)
+	}
+	return uint16(p), nil
 }
 
 func uapiConfig(cfg TunnelConfig, priv string, ep netip.AddrPort) (string, error) {
