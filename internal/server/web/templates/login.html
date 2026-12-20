@@ -7,5 +7,7 @@
     <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
     <button class="primary wide">Sign in</button>
   </form>
+  {{if .Data}}<p class="muted">or</p>
+  <a class="button wide" href="/auth/login">Sign in with single sign-on</a>{{end}}
 </div>
 {{end}}

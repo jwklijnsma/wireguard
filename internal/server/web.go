@@ -147,6 +147,8 @@ func (s *Server) routes() http.Handler {
 	m.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
 
 	m.HandleFunc("GET /login", s.loginPage)
+	m.HandleFunc("GET /auth/login", s.oidcLogin)
+	m.HandleFunc("GET /auth/callback", s.oidcCallback)
 	m.HandleFunc("POST /login", s.loginPost)
 	m.HandleFunc("GET /login/2fa", s.login2FAPage)
 	m.HandleFunc("POST /login/2fa", s.login2FAPost)
@@ -207,7 +209,7 @@ func (s *Server) currentSession(r *http.Request) (string, *webSession) {
 }
 
 func (s *Server) mustEnrol2FA(st *state, u *User) bool {
-	if u.TOTPEnabled {
+	if u.TOTPEnabled || u.SSO {
 		return false
 	}
 	if u.IsAdmin {
@@ -268,7 +270,7 @@ func (s *Server) setSessionCookie(w http.ResponseWriter, r *http.Request, tok st
 // ---------- login ----------
 
 func (s *Server) loginPage(w http.ResponseWriter, r *http.Request) {
-	s.render(w, r, "login", page{Title: "Sign in"})
+	s.render(w, r, "login", page{Title: "Sign in", Data: s.oidc != nil})
 }
 
 func (s *Server) loginPost(w http.ResponseWriter, r *http.Request) {
@@ -276,7 +278,7 @@ func (s *Server) loginPost(w http.ResponseWriter, r *http.Request) {
 	name := strings.TrimSpace(r.FormValue("username"))
 	key := "web:" + ip + ":" + strings.ToLower(name)
 	if s.limit.blocked(key) || s.limit.blocked("ip:"+ip) {
-		s.render(w, r, "login", page{Title: "Sign in", Error: "Too many failed attempts. Try again in 15 minutes."})
+		s.render(w, r, "login", page{Title: "Sign in", Data: s.oidc != nil, Error: "Too many failed attempts. Try again in 15 minutes."})
 		return
 	}
 	var u *User
@@ -295,7 +297,7 @@ func (s *Server) loginPost(w http.ResponseWriter, r *http.Request) {
 		s.limit.failed(key)
 		s.limit.failed("ip:" + ip)
 		_ = s.store.Update(func(st *state) error { st.audit(name, "web.login.failed", "", ip); return nil })
-		s.render(w, r, "login", page{Title: "Sign in", Error: "Invalid username or password."})
+		s.render(w, r, "login", page{Title: "Sign in", Data: s.oidc != nil, Error: "Invalid username or password."})
 		return
 	}
 	if u.TOTPEnabled {
@@ -327,7 +329,7 @@ func (s *Server) login2FAPost(w http.ResponseWriter, r *http.Request) {
 	ip := s.clientIP(r)
 	if s.totpBlocked(ws.UserID, ip) {
 		s.sess.delete(tok)
-		s.render(w, r, "login", page{Title: "Sign in", Error: "Too many failed 2FA attempts. Try again later."})
+		s.render(w, r, "login", page{Title: "Sign in", Data: s.oidc != nil, Error: "Too many failed 2FA attempts. Try again later."})
 		return
 	}
 	ok := false

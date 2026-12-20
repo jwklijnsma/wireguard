@@ -27,6 +27,7 @@ nav = [
     { "Phones & wg-quick" = "guide/phones.md" },
     { "Routers (site-to-site)" = "guide/routers.md" },
     { "VPN profiles" = "guide/profiles.md" },
+    { "Single sign-on" = "guide/sso.md" },
     { "Backup & restore" = "guide/backup.md" },
   ] },
   { "Security" = [

@@ -34,6 +34,8 @@ type User struct {
 	Disabled    bool      `json:"disabled"`
 	ProfileID   string    `json:"profile_id"`
 	CreatedAt   time.Time `json:"created_at"`
+	SSO         bool      `json:"sso,omitempty"`      // created by single sign-on; the provider is the second factor
+	OIDCSub     string    `json:"oidc_sub,omitempty"` // provider subject this account is bound to
 }
 
 // Profile is a VPN profile: what a client gets pushed and how strict 2FA is.
