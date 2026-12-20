@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"sync"
@@ -136,6 +137,12 @@ type apiError struct {
 	Code  string `json:"code"`
 }
 
+// serverURLPrefix is the shape every server address must have once a scheme
+// has been filled in. Checking it before parsing also gives static analysis a
+// barrier: only strings that passed this check are parsed and used to build
+// outgoing request URLs.
+const serverURLPrefix = `(?i)^https?://[^/\s]+`
+
 func normalizeURL(raw string) (string, error) {
 	raw = strings.TrimSpace(raw)
 	if raw == "" {
@@ -143,6 +150,9 @@ func normalizeURL(raw string) (string, error) {
 	}
 	if !strings.Contains(raw, "://") {
 		raw = "https://" + raw
+	}
+	if ok, err := regexp.MatchString(serverURLPrefix, raw); err != nil || !ok {
+		return "", fmt.Errorf("invalid server address %q", raw)
 	}
 	u, err := url.Parse(raw)
 	if err != nil || u.Host == "" || (u.Scheme != "https" && u.Scheme != "http") {

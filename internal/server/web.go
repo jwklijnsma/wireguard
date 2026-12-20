@@ -109,7 +109,7 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, name string, p p
 		if v, err := url.QueryUnescape(c.Value); err == nil && p.Flash == "" {
 			p.Flash = v
 		}
-		http.SetCookie(w, &http.Cookie{Name: "flash", Path: "/", MaxAge: -1})
+		http.SetCookie(w, &http.Cookie{Name: "flash", Path: "/", MaxAge: -1, HttpOnly: true, Secure: true})
 	}
 	p.Version = s.cfg.Version
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -119,7 +119,7 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, name string, p p
 }
 
 func flash(w http.ResponseWriter, msg string) {
-	http.SetCookie(w, &http.Cookie{Name: "flash", Value: url.QueryEscape(msg), Path: "/", MaxAge: 30, HttpOnly: true, SameSite: http.SameSiteLaxMode})
+	http.SetCookie(w, &http.Cookie{Name: "flash", Value: url.QueryEscape(msg), Path: "/", MaxAge: 30, HttpOnly: true, Secure: true, SameSite: http.SameSiteLaxMode})
 }
 
 func redirect(w http.ResponseWriter, r *http.Request, to, msg string) {
@@ -262,7 +262,7 @@ func (s *Server) auth(adminOnly bool, h func(http.ResponseWriter, *http.Request,
 
 func (s *Server) setSessionCookie(w http.ResponseWriter, r *http.Request, tok string) {
 	http.SetCookie(w, &http.Cookie{Name: cookieName, Value: tok, Path: "/", HttpOnly: true,
-		Secure: s.isHTTPS(r), SameSite: http.SameSiteStrictMode, MaxAge: int(webTTL.Seconds())})
+		Secure: true, SameSite: http.SameSiteStrictMode, MaxAge: int(webTTL.Seconds())})
 }
 
 // ---------- login ----------
@@ -361,7 +361,7 @@ func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
 			s.sess.delete(tok)
 		}
 	}
-	http.SetCookie(w, &http.Cookie{Name: cookieName, Path: "/", MaxAge: -1})
+	http.SetCookie(w, &http.Cookie{Name: cookieName, Path: "/", MaxAge: -1, HttpOnly: true, Secure: true})
 	http.Redirect(w, r, "/login", http.StatusSeeOther)
 }
 
