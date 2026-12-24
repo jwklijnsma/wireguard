@@ -6,15 +6,19 @@ Self-hosted WireGuard VPN server with **TOTP 2FA**, **VPN profiles**, **site-to-
 
 WireGuard itself has no login step: anyone holding a valid key can connect. WG2FA adds one. A device's peer is only loaded into WireGuard **while its owner has a valid 2FA session**. When the session expires or is revoked, the server removes the peer and the tunnel stops passing traffic.
 
-```
- ┌──────────────┐  password + TOTP (HTTPS)   ┌──────────────────────────────┐
- │ WG2FA client │ ─────────────────────────▶ │ wg2fa-server                 │
- │ macOS / Win  │ ◀── tunnel config ──────── │  · web GUI + client API      │
- │ (wireguard-go│                            │  · users / profiles / audit  │
- │  embedded)   │ ══ WireGuard UDP 51820 ══▶ │  · reconciler → wg0 peers    │
- └──────────────┘                            └──────────────────────────────┘
-   phones / wg-quick: import config, unlock in the web portal with a 2FA code
-   routers (MikroTik, OpenWrt, OPNsense, pfSense): always-on site-to-site peers
+```mermaid
+flowchart LR
+  client[WG2FA desktop client<br>macOS and Windows] -- "password + TOTP over HTTPS" --> api
+  api -- "tunnel config" --> client
+  phone[Phones and wg-quick<br>imported config] -- "unlock with a 2FA code<br>in the web portal" --> api
+  subgraph srv[wg2fa-server]
+    api[Web GUI and client API] --> state[(Users, profiles,<br>sessions, audit log)]
+    state --> rec[Reconciler]
+    rec --> wg[wg0 peers]
+  end
+  client == "WireGuard UDP 51820" ==> wg
+  phone == "WireGuard" ==> wg
+  router[Routers: MikroTik, OpenWrt,<br>OPNsense, pfSense] == "always-on site-to-site" ==> wg
 ```
 
 ## Screenshots
