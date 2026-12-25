@@ -243,7 +243,7 @@ func (s *Server) oidcCallback(w http.ResponseWriter, r *http.Request) {
 	fail := func(status int, msg, detail string) {
 		s.limit.failed("ip:" + ip)
 		_ = s.store.Update(func(st *state) error { st.audit("sso", "web.login.failed", detail, ip); return nil })
-		http.SetCookie(w, &http.Cookie{Name: oidcCookie, Path: "/auth/", MaxAge: -1})
+		http.SetCookie(w, &http.Cookie{Name: oidcCookie, Path: "/auth/", MaxAge: -1, Secure: true})
 		s.oidcFail(w, r, status, msg)
 	}
 	c, err := r.Cookie(oidcCookie)
