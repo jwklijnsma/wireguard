@@ -217,7 +217,7 @@ func (s *Server) oidcLogin(w http.ResponseWriter, r *http.Request) {
 	sum := sha256.Sum256([]byte(verifier))
 	// Lax: the cookie has to come back on the top-level redirect from the provider.
 	http.SetCookie(w, &http.Cookie{Name: oidcCookie, Value: stateTok, Path: "/auth/", HttpOnly: true,
-		Secure: s.isHTTPS(r), SameSite: http.SameSiteLaxMode, MaxAge: 600})
+		Secure: true, SameSite: http.SameSiteLaxMode, MaxAge: 600})
 	q := url.Values{"response_type": {"code"}, "client_id": {o.clientID}, "redirect_uri": {o.redirect},
 		"scope": {"openid profile email"}, "state": {stateTok},
 		"code_challenge": {base64.RawURLEncoding.EncodeToString(sum[:])}, "code_challenge_method": {"S256"}}
