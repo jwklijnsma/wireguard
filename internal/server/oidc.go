@@ -323,7 +323,7 @@ func (s *Server) oidcCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.limit.reset("ip:" + ip)
-	http.SetCookie(w, &http.Cookie{Name: oidcCookie, Path: "/auth/", MaxAge: -1})
+	http.SetCookie(w, &http.Cookie{Name: oidcCookie, Path: "/auth/", MaxAge: -1, Secure: true})
 	s.setSessionCookie(w, r, s.sess.create(uid, false, webTTL))
 	// Not a 303: the session cookie is SameSite=Strict and a redirect chain that started at the
 	// provider would not send it. A same-site page that links on does.
