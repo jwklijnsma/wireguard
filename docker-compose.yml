@@ -1,6 +1,6 @@
 services:
   wg2fa:
-    image: ghcr.io/jwklijnsma/wireguard:latest@sha256:76bc972509ac0f5ab42776a73b207e2851f25a3ce4bbfaee907fc9ee2c68d2d4
+    image: ghcr.io/jwklijnsma/wireguard:latest@sha256:38845549b336dc9cb18f030363983a45706da8dd554d8501493959ec6371e4b8
     container_name: wg2fa
     restart: unless-stopped
     cap_add: [NET_ADMIN]
